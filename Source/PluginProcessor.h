@@ -30,7 +30,9 @@ public:
 private:
     struct BandDSP {
         juce::dsp::IIR::Filter<float> filter;
+        juce::dsp::IIR::Filter<float> bandPass;
         juce::dsp::IIR::Coefficients<float>::Ptr coefficients;
+        juce::dsp::IIR::Coefficients<float>::Ptr bandPassCoefficients;
         float freq = -1.0f, gain = 999.0f, q = -1.0f;
     };
     std::array<std::array<BandDSP, 2>, 6> bands;
