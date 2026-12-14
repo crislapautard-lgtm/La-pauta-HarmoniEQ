@@ -29,6 +29,8 @@ juce_add_plugin(LaPautaHarmoniEQ
     COPY_PLUGIN_AFTER_BUILD FALSE
 )
 
+juce_generate_juce_header(LaPautaHarmoniEQ)
+
 target_sources(LaPautaHarmoniEQ PRIVATE
     Source/PluginProcessor.cpp
     Source/PluginEditor.cpp
