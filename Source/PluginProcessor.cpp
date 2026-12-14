@@ -47,7 +47,7 @@ bool LaPautaHarmoniEQAudioProcessor::isBusesLayoutSupported(const BusesLayout& l
 void LaPautaHarmoniEQAudioProcessor::prepareToPlay(double sr,int)
 {
     sampleRateHz=sr;
-    for(auto& pair:bands) for(auto& b:pair) { b.filter.reset(); b.freq=-1; }
+    for(auto& pair:bands) for(auto& b:pair) { b.filter.reset(); b.bandPass.reset(); b.freq=-1; }
     updateFilters();
 }
 void LaPautaHarmoniEQAudioProcessor::releaseResources() {}
@@ -61,6 +61,8 @@ void LaPautaHarmoniEQAudioProcessor::updateFilters()
             c.coefficients=juce::dsp::IIR::Coefficients<float>::makePeakFilter(
                 sampleRateHz,juce::jlimit(20.0f,(float)(sampleRateHz*0.45),f),qv,juce::Decibels::decibelsToGain(g));
             c.filter.coefficients=c.coefficients;
+            c.bandPassCoefficients=juce::dsp::IIR::Coefficients<float>::makeBandPass(sampleRateHz,juce::jlimit(20.0f,(float)(sampleRateHz*0.45),f),qv);
+            c.bandPass.coefficients=c.bandPassCoefficients;
             c.freq=f; c.gain=g; c.q=qv;
         }
     }
@@ -77,8 +79,10 @@ void LaPautaHarmoniEQAudioProcessor::processBlock(juce::AudioBuffer<float>& buff
             float y=x[n];
             for(int b=0;b<6;++b) {
                 const int mode=(int)parameters.getRawParameterValue(key(b,"MODE"))->load();
-                const float filtered=bands[b][ch].filter.processSample(y);
-                if(mode==0) { y=filtered; continue; }
+                const float dry=y;
+                const float equalized=bands[b][ch].filter.processSample(dry);
+                if(mode==0) { y=equalized; continue; }
+                const float filtered=bands[b][ch].bandPass.processSample(dry);
                 const float a=parameters.getRawParameterValue(key(b,"AMOUNT"))->load()*0.01f;
                 const float m=parameters.getRawParameterValue(key(b,"MIX"))->load()*0.01f;
                 const float drive=1.0f+a*(mode==3?9.0f:3.5f);
@@ -86,7 +90,7 @@ void LaPautaHarmoniEQAudioProcessor::processBlock(juce::AudioBuffer<float>& buff
                 if(mode==1) shaped=clipShape(filtered+filtered*filtered*0.65f*a,drive);
                 else if(mode==2) shaped=clipShape(filtered+filtered*filtered*1.0f*a,1.0f+a*2.0f);
                 else shaped=clipShape(filtered,drive);
-                y += (shaped-filtered)*m;
+                y = equalized + (shaped-filtered)*m;
             }
             x[n]=y*out;
         }
