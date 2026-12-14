@@ -1,4 +1,4 @@
-name: Windows VST3 Build
+name: Windows VST3 Build and Installer
 
 on:
   push:
@@ -13,14 +13,39 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          path: harmonieq-src
+
       - name: Configure
-        run: cmake -S harmonieq-src -B build -A x64
+        run: cmake -S . -B build -A x64
+
       - name: Build VST3
-        run: cmake --build build --config Release --target LaPautaHarmoniEQ_VST3
-      - name: Upload VST3
+        run: cmake --build build --config Release --target LaPautaHarmoniEQ_VST3 --parallel
+
+      - name: Verify VST3 bundle
+        shell: pwsh
+        run: |
+          $plugin = "build/LaPautaHarmoniEQ_artefacts/Release/VST3/La Pauta HarmoniEQ.vst3"
+          if (!(Test-Path $plugin)) {
+            Get-ChildItem "build/LaPautaHarmoniEQ_artefacts/Release" -Recurse
+            throw "VST3 bundle was not found at expected path: $plugin"
+          }
+          New-Item -ItemType Directory -Force -Path package | Out-Null
+          Copy-Item $plugin package -Recurse
+
+      - name: Install Inno Setup
+        run: choco install innosetup --yes --no-progress
+
+      - name: Build Windows installer
+        shell: pwsh
+        run: |
+          $iscc = "$env:ProgramFiles(x86)\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { throw "Inno Setup compiler not found" }
+          & $iscc "installer/LaPautaHarmoniEQ.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
+
+      - name: Upload VST3 and installer
         uses: actions/upload-artifact@v4
         with:
-          name: La-Pauta-HarmoniEQ-Windows-VST3
-          path: build/LaPautaHarmoniEQ_artefacts/Release/VST3/
+          name: La-Pauta-HarmoniEQ-Windows-Release
+          path: |
+            package/La Pauta HarmoniEQ.vst3/**
+            installer/output/LaPautaHarmoniEQ-Setup.exe
