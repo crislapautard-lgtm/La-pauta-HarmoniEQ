@@ -13,8 +13,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          path: harmonieq-src
       - name: Configure
-        run: cmake -S . -B build -A x64
+        run: cmake -S harmonieq-src -B build -A x64
       - name: Build VST3
         run: cmake --build build --config Release --target LaPautaHarmoniEQ_VST3
       - name: Upload VST3
