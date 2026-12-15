@@ -1,26 +1,24 @@
 # La Pauta HarmoniEQ
 
-A standalone, lightweight JUCE 8 audio effect plugin for Windows VST3.
+Ecualizador VST3 de seis bandas con procesamiento armonico. JUCE 8 + CMake, Windows 64 bits.
 
-## Initial feature set
-- Six parametric EQ bands.
-- Per-band mode: Off, Harmonic, Exciter, or Saturation.
-- Per-band Frequency, Gain, Q, Amount, and Mix controls.
-- Resizable custom interface with a modern dark look, turquoise highlights, and warm yellow accents.
-- Real-time DSP designed for modest Windows PCs.
+## Funciones
+- Seis bandas peak: Freq, Gain, Q, Bypass; modo Off / Harmonic / Exciter / Saturation con Amount y Mix.
+- Entrada y salida con medidores.
+- Analizador FFT de la salida (4096 puntos, 15 FPS), curva real de los filtros y seis puntos.
+- Ventana compacta 380 x 380 (unos 10 x 10 cm al 100 % de escala de Windows), redimensionable; recuerda el tamano en el proyecto.
+- Dibujo por software (sin GPU). El audio no reserva memoria ni usa mutex.
 
-## Build (Windows)
-Requirements: CMake 3.22+, Visual Studio 2022 with the Desktop development with C++ workload, and internet access for the first JUCE download.
+## Uso del grafico
+- Arrastrar un punto: frecuencia y ganancia. Rueda: Q. Doble clic: ganancia a 0. Clic derecho: bypass.
+- Linea blanca: ecualizador. Linea ambar: realce adicional de los modos armonicos con senal baja.
 
+## Compilar
 ```powershell
-cmake -S . -B build -A x64
-cmake --build build --config Release --target LaPautaHarmoniEQ_VST3
+cmake -S . -B build -A x64 -DHQ_BUILD_TESTS=ON
+cmake --build build --config Release --target LaPautaHarmoniEQ_VST3 HarmoniEQTests
+build\HarmoniEQTests_artefacts\Release\HarmoniEQTests.exe capturas
 ```
 
-The VST3 bundle is produced under `build/LaPautaHarmoniEQ_artefacts/Release/VST3/`.
-
-## CPU-conscious approach
-Six lightweight IIR filters and simple waveshaping; no neural models, GPU processing, convolution, or always-running analysis. Oversampling is intentionally omitted in this first low-CPU version.
-
-## Status
-Initial project scaffold. A successful CI build and validation in a VST3 host are still required before release.
+GitHub Actions compila, ejecuta las pruebas, valida con pluginval, crea el instalador y publica el ZIP
+`La-Pauta-HarmoniEQ-Windows-Release`.

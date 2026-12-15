@@ -2,23 +2,29 @@ name: Windows VST3 Build and Installer
 
 on:
   push:
-    branches: [main]
+    branches: [main, "redisenio-**"]
   pull_request:
     branches: [main]
   workflow_dispatch:
 
 jobs:
   build-vst3:
-    runs-on: windows-latest
+    runs-on: windows-2022
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Configure
-        run: cmake -S . -B build -A x64
+        run: cmake -S . -B build -A x64 -DHQ_BUILD_TESTS=ON
 
-      - name: Build VST3
-        run: cmake --build build --config Release --target LaPautaHarmoniEQ_VST3 --parallel
+      - name: Build VST3 and tests
+        run: cmake --build build --config Release --target LaPautaHarmoniEQ_VST3 HarmoniEQTests --parallel
+
+      - name: Run DSP and UI tests
+        shell: pwsh
+        run: |
+          & "build/HarmoniEQTests_artefacts/Release/HarmoniEQTests.exe" "$PWD/screenshots"
+          if ($LASTEXITCODE -ne 0) { throw "Tests failed" }
 
       - name: Verify VST3 bundle
         shell: pwsh
@@ -30,6 +36,15 @@ jobs:
           }
           New-Item -ItemType Directory -Force -Path package | Out-Null
           Copy-Item $plugin package -Recurse
+
+      - name: Validate VST3 with pluginval
+        shell: pwsh
+        run: |
+          Invoke-WebRequest "https://github.com/Tracktion/pluginval/releases/download/v1.0.3/pluginval_Windows.zip" -OutFile pluginval.zip
+          Expand-Archive pluginval.zip -DestinationPath pluginval
+          $p = Start-Process "pluginval/pluginval.exe" -Wait -PassThru -NoNewWindow -RedirectStandardOutput pluginval.log -ArgumentList '--strictness-level 5 --validate-in-process --validate "package/La Pauta HarmoniEQ.vst3"'
+          Get-Content pluginval.log
+          if ($p.ExitCode -ne 0) { throw "pluginval failed with exit code $($p.ExitCode)" }
 
       - name: Install Inno Setup
         run: choco install innosetup --yes --no-progress
@@ -43,19 +58,31 @@ jobs:
             "$env:ChocolateyInstall\lib\innosetup\tools\ISCC.exe"
           )
           $iscc = $isccCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
-          if (!$iscc) {
-            $found = Get-ChildItem -Path @("${env:ProgramFiles(x86)}", "$env:ProgramFiles", "$env:ChocolateyInstall\lib") -Filter ISCC.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 5 -ExpandProperty FullName
-            Write-Host "ISCC candidates found: $found"
-            throw "Inno Setup compiler not found in standard installation paths"
-          }
-          Write-Host "Using Inno Setup compiler: $iscc"
+          if (!$iscc) { throw "Inno Setup compiler not found in standard installation paths" }
           & $iscc "installer/LaPautaHarmoniEQ.iss"
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
+
+      - name: Test silent install and uninstall
+        shell: pwsh
+        run: |
+          $target = "$env:CommonProgramFiles\VST3\La Pauta HarmoniEQ.vst3"
+          Start-Process "installer/output/LaPautaHarmoniEQ-Setup.exe" -Wait -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART'
+          if (!(Test-Path $target)) { throw "The installer did not copy the VST3" }
+          $uninstaller = "$env:ProgramFiles\La Pauta\HarmoniEQ\unins000.exe"
+          Start-Process $uninstaller -Wait -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART'
+          Start-Sleep -Seconds 5
+          if (Test-Path $target) { throw "The uninstaller did not remove the VST3" }
+          Copy-Item "installer/output/LaPautaHarmoniEQ-Setup.exe" package
 
       - name: Upload VST3 and installer
         uses: actions/upload-artifact@v4
         with:
           name: La-Pauta-HarmoniEQ-Windows-Release
-          path: |
-            package/La Pauta HarmoniEQ.vst3/**
-            installer/output/LaPautaHarmoniEQ-Setup.exe
+          path: package
+          if-no-files-found: error
+
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-interfaz
+          path: screenshots

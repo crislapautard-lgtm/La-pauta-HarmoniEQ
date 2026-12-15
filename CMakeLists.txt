@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(LaPautaHarmoniEQ VERSION 1.0.0)
+project(LaPautaHarmoniEQ VERSION 1.1.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -12,6 +12,8 @@ FetchContent_Declare(
     GIT_SHALLOW TRUE
 )
 FetchContent_MakeAvailable(JUCE)
+
+option(HQ_BUILD_TESTS "Compilar las pruebas del motor y la interfaz" OFF)
 
 juce_add_plugin(LaPautaHarmoniEQ
     COMPANY_NAME "La Pauta"
@@ -41,11 +43,34 @@ target_compile_definitions(LaPautaHarmoniEQ PUBLIC
     JUCE_VST3_CAN_REPLACE_VST2=0
 )
 target_link_libraries(LaPautaHarmoniEQ PRIVATE
-    juce::juce_audio_utils
+    juce::juce_audio_processors
     juce::juce_dsp
-    juce::juce_gui_extra
     PUBLIC
     juce::juce_recommended_config_flags
     juce::juce_recommended_lto_flags
     juce::juce_recommended_warning_flags
 )
+
+if(HQ_BUILD_TESTS)
+    juce_add_console_app(HarmoniEQTests)
+    juce_generate_juce_header(HarmoniEQTests)
+    target_sources(HarmoniEQTests PRIVATE
+        tests/Tests.cpp
+        Source/PluginProcessor.cpp
+        Source/PluginEditor.cpp
+    )
+    target_include_directories(HarmoniEQTests PRIVATE Source)
+    target_compile_definitions(HarmoniEQTests PRIVATE
+        JucePlugin_Name="La Pauta HarmoniEQ"
+        JUCE_WEB_BROWSER=0
+        JUCE_USE_CURL=0
+    )
+    target_link_libraries(HarmoniEQTests PRIVATE
+        juce::juce_audio_processors
+        juce::juce_dsp
+        juce::juce_recommended_config_flags
+        juce::juce_recommended_warning_flags
+    )
+    enable_testing()
+    add_test(NAME HarmoniEQ COMMAND HarmoniEQTests)
+endif()

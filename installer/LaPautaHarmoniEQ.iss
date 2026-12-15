@@ -1,5 +1,5 @@
 #define MyAppName "La Pauta HarmoniEQ"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.1.0"
 #define MyAppPublisher "La Pauta"
 #define MyPluginFolder "..\\package\\La Pauta HarmoniEQ.vst3"
 
@@ -19,9 +19,6 @@ Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
 UninstallDisplayName=La Pauta HarmoniEQ VST3
-
-[Dirs]
-Name: "{commoncf}\\VST3"; Permissions: users-modify
 
 [Files]
 Source: "{#MyPluginFolder}\\*"; DestDir: "{commoncf}\\VST3\\La Pauta HarmoniEQ.vst3"; Flags: ignoreversion recursesubdirs createallsubdirs
