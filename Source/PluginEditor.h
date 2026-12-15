@@ -2,7 +2,8 @@
 #include <JuceHeader.h>
 #include "PluginProcessor.h"
 
-class LaPautaHarmoniEQAudioProcessorEditor final : public juce::AudioProcessorEditor
+class LaPautaHarmoniEQAudioProcessorEditor final : public juce::AudioProcessorEditor,
+                                                   private juce::Timer
 {
 public:
     explicit LaPautaHarmoniEQAudioProcessorEditor(LaPautaHarmoniEQAudioProcessor&);
@@ -10,6 +11,8 @@ public:
     void paint(juce::Graphics&) override;
     void resized() override;
 private:
+    void timerCallback() override;
+    void drawResponse(juce::Graphics&, juce::Rectangle<float>);
     class BandCard final : public juce::Component
     {
     public:
@@ -17,7 +20,6 @@ private:
         void paint(juce::Graphics&) override;
         void resized() override;
     private:
-        int band;
         juce::Label title;
         juce::ComboBox mode;
         std::array<juce::Slider,5> knobs;
@@ -29,7 +31,7 @@ private:
     LaPautaHarmoniEQAudioProcessor& processor;
     juce::OwnedArray<BandCard> cards;
     juce::Slider output;
-    juce::Label outputLabel, brand, subtitle;
+    juce::Label outputLabel, brand, subtitle, status;
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> outputAttachment;
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(LaPautaHarmoniEQAudioProcessorEditor)
 };
