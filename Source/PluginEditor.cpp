@@ -98,7 +98,7 @@ LaPautaHarmoniEQAudioProcessorEditor::LaPautaHarmoniEQAudioProcessorEditor(LaPau
     setResizable(true,true);
     setResizeLimits(640,620,1600,1200);
     setSize(760,760);
-    startTimerHz(20);
+    startTimerHz(10);
 }
 void LaPautaHarmoniEQAudioProcessorEditor::timerCallback() { repaint(); }
 
