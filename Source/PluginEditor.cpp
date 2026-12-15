@@ -96,8 +96,8 @@ LaPautaHarmoniEQAudioProcessorEditor::LaPautaHarmoniEQAudioProcessorEditor(LaPau
     addAndMakeVisible(output);
     outputAttachment=std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(processor.parameters,"OUTPUT",output);
     setResizable(true,true);
-    setResizeLimits(900,650,1600,1100);
-    setSize(1160,820);
+    setResizeLimits(640,620,1600,1200);
+    setSize(760,760);
     startTimerHz(20);
 }
 void LaPautaHarmoniEQAudioProcessorEditor::timerCallback() { repaint(); }
@@ -171,21 +171,21 @@ void LaPautaHarmoniEQAudioProcessorEditor::paint(juce::Graphics& g)
 }
 void LaPautaHarmoniEQAudioProcessorEditor::resized()
 {
-    auto area=getLocalBounds().reduced(28,20);
-    auto header=area.removeFromTop(68);
+    auto area=getLocalBounds().reduced(14,12);
+    auto header=area.removeFromTop(58);
     brand.setBounds(header.removeFromTop(35));
     subtitle.setBounds(header.removeFromTop(20));
-    status.setBounds(getWidth()-330,43,285,20);
-    area.removeFromTop(10);
-    auto graph=area.removeFromTop((int)(area.getHeight()*0.39f));
+    status.setBounds(getWidth()-300,32,270,20);
+    area.removeFromTop(5);
+    auto graph=area.removeFromTop((int)(area.getHeight()*0.34f));
     graphBounds=graph;
-    area.removeFromTop(12);
-    const int gap=10, cardW=(area.getWidth()-gap*2)/3, cardH=(area.getHeight()-gap)/2;
+    area.removeFromTop(7);
+    const int gap=7, cardW=(area.getWidth()-gap*2)/3, cardH=(area.getHeight()-gap)/2;
     for(int i=0;i<6;++i) {
         int col=i%3,row=i/3;
         cards[i]->setBounds(area.getX()+col*(cardW+gap),area.getY()+row*(cardH+gap),cardW,cardH);
     }
-    auto footer=getLocalBounds().reduced(32,0).removeFromBottom(32);
+    auto footer=getLocalBounds().reduced(18,0).removeFromBottom(28);
     outputLabel.setBounds(footer.removeFromLeft(112));
-    output.setBounds(footer.removeFromLeft(360).reduced(0,3));
+    output.setBounds(footer.removeFromLeft(300).reduced(0,3));
 }
