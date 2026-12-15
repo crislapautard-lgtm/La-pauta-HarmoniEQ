@@ -32,6 +32,7 @@ private:
     juce::OwnedArray<BandCard> cards;
     juce::Slider output;
     juce::Label outputLabel, brand, subtitle, status;
+    juce::Rectangle<int> graphBounds;
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> outputAttachment;
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(LaPautaHarmoniEQAudioProcessorEditor)
 };
