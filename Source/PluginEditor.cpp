@@ -167,6 +167,7 @@ void LaPautaHarmoniEQAudioProcessorEditor::paint(juce::Graphics& g)
     g.setGradientFill(metal); g.fillRoundedRectangle(header,8.0f);
     g.setColour(juce::Colours::white.withAlpha(0.22f)); g.drawLine(header.getX()+8,header.getY()+1,header.getRight()-8,header.getY()+1,1.0f);
     g.setColour(juce::Colour(0xff050709).withAlpha(0.8f)); g.drawRoundedRectangle(header,8.0f,1.0f);
+    if (!graphBounds.isEmpty()) drawResponse(g, graphBounds.toFloat());
 }
 void LaPautaHarmoniEQAudioProcessorEditor::resized()
 {
